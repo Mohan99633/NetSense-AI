@@ -67,3 +67,59 @@ jobs:
           "$NETSENSE_CHROMIUM" --version
           npm run e2e
         working-directory: frontend
+      - name: Build the preview ZIP
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+        run: |
+          version="$(node -p "require('./frontend/package.json').version")"
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            test "$GITHUB_REF_NAME" = "v$version"
+          fi
+          python scripts/build_release.py --version "$version" --output release-assets
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+        with:
+          name: netsense-preview
+          path: release-assets/
+          if-no-files-found: error
+  preview:
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    needs: [backend, frontend]
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: netsense-preview
+          path: release-assets
+      - name: Install and start the packaged app
+        shell: bash
+        run: python scripts/smoke_release.py release-assets/NetSense-AI-v*.zip
+  publish-preview:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: preview
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: netsense-preview
+          path: release-assets
+      - name: Publish the verified GitHub prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            --verify-tag --prerelease --title "NetSense AI $GITHUB_REF_NAME Preview" \
+            --notes-file docs/PREVIEW_RELEASE.md \
+            "release-assets/NetSense-AI-$GITHUB_REF_NAME.zip" \
+            "release-assets/NetSense-AI-$GITHUB_REF_NAME.zip.sha256"

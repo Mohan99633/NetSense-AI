@@ -5,3 +5,9 @@
 3. Verify the platform matrix on each operating system you intend to support. Retain redacted evidence for missing measurements, AP changes, link transitions and resume after sleep. [Validation matrix](HARDWARE_VALIDATION.md)
 4. Exercise cancellation, a local service interruption and recovery, report export, database backup and restart. When shipping optional integrations, verify the actual tool versions alongside the core checks. [Optional tools](OPTIONAL_TOOLS.md)
 5. Record the tested revision, outcomes, benchmark scope and outstanding exceptions before publishing. [Implementation status](../IMPLEMENTATION_STATUS.md)
+
+## Publish a preview
+
+Merge the release changes to `main` and wait for its ZIP checks on Ubuntu and Windows. Keep the frontend package version, backend OpenAPI version, and preview release notes aligned. Create a matching version tag, such as `v0.1.0`, on the validated commit and push that tag. GitHub Actions builds the ZIP and checksum from the tag, runs both distribution checks, and publishes a prerelease after they pass.
+
+Verify the public ZIP and checksum on the release page after publication. A failed tagged run leaves the version unpublished. Fix the cause and use a new version tag if the fix changes the source.

@@ -53,6 +53,11 @@ The initial application runs from the existing checkout. Each phase below record
 - A fresh clone from `main` installed successfully on Linux, built the dashboard, and started SQLite monitoring. The local release checks passed with 51 backend tests, 2 frontend unit tests, 7 Chromium workflows, and 88.18% backend coverage. The dependency audits found zero known vulnerabilities.
 - Hosted CI passed the Ubuntu and Windows backend suites and the frontend browser suite. The workflow uses Chrome supplied by the Ubuntu runner. [GitHub Actions run](https://github.com/Mohan99633/NetSense-AI/actions/runs/46132270517)
 
+## Open-source preview
+
+- The project uses the MIT license and includes contribution guidance and issue templates. The versioned release ZIP distributes the prebuilt dashboard, Windows and Linux launchers, and third-party notices. Python 3.12 is required, and first launch installs runtime dependencies.
+- The local Linux package check verified a fresh install, loopback startup, an offline second launch with the existing environment, and settings persistence across extracted copies. GitHub Actions checks the exact ZIP on Ubuntu and Windows before publishing a versioned prerelease. [Quick-start guide](docs/QUICKSTART.md)
+
 ## External validation still outstanding
 
 - Physical Windows and Linux Wi-Fi, roaming, sleep/resume and adapter handoffs require suitable hosts. The cloud kernel denies ICMP sockets to this user. That outcome is reported as unsupported.
