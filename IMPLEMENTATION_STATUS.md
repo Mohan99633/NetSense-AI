@@ -48,9 +48,14 @@ The initial application runs from the existing checkout. Each phase below record
 - Replay responses and redacted downloads include a stable event `type`. The API route, export filename and database schema are unchanged. Field labels continue to use the window returned by Replay.
 - 51 backend, 2 frontend unit and 7 Chromium tests passed, with 88.18% backend coverage. The production build, Ruff and MyPy passed. The Chromium tests checked keyboard focus and chart markers at 1440 and 390 pixels, missing chart data, rapid range changes and live redacted exports. The rebuilt workspace server also opened a live 15-minute replay from Overview.
 
+## GitHub release validation
+
+- A fresh clone from `main` installed successfully on Linux, built the dashboard, and started SQLite monitoring. The local release checks passed with 51 backend tests, 2 frontend unit tests, 7 Chromium workflows, and 88.18% backend coverage. The dependency audits found zero known vulnerabilities.
+- Hosted CI passed the Ubuntu and Windows backend suites and the frontend browser suite. The workflow uses Chrome supplied by the Ubuntu runner. [GitHub Actions run](https://github.com/Mohan99633/NetSense-AI/actions/runs/46132270517)
+
 ## External validation still outstanding
 
-- Physical Windows and Linux Wi-Fi, roaming, sleep/resume and adapter handoffs require suitable hosts. Windows CI is configured but was not run on this Linux machine. The cloud kernel denies ICMP sockets to this user. That outcome is reported as unsupported.
+- Physical Windows and Linux Wi-Fi, roaming, sleep/resume and adapter handoffs require suitable hosts. The cloud kernel denies ICMP sockets to this user. That outcome is reported as unsupported.
 - Multi-day reliability and representative independently labeled field sessions are still needed to characterize stability and model accuracy. Controlled service tests, benchmarks and simulations have narrower scopes.
 - Live Ollama and Gemini success paths require an available model or authorized provider credentials. The core and local assistant work offline.
 
