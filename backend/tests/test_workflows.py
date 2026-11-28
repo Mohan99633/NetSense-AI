@@ -47,11 +47,15 @@ def test_real_loopback_suite_and_report(tmp_path, service):
                 break
             time.sleep(0.04)
         assert run["status"] == "PASS"
-        for _ in range(30):
+        # Windows route discovery can take longer than the loopback suite.
+        deadline = time.monotonic() + 12
+        while time.monotonic() < deadline:
             reading = client.get("/api/v1/network/metrics").json()["measurement"]
-            if reading:
+            if reading and reading.get("service"):
                 break
-            time.sleep(0.04)
+            time.sleep(0.1)
+        else:
+            pytest.fail("The monitor did not record the loopback service response")
         assert reading["service"]["reachable"] is True
         assert reading["service"]["http_status"] == 204
         assert [row["status"] for row in run["results"]] == [
