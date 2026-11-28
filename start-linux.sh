@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 set -eu
 
-if command -v python3.12 >/dev/null 2>&1; then
+root="$(cd -- "$(dirname -- "$0")" && pwd)"
+if [[ -x "$root/runtime/bin/python3.12" ]]; then
+    python_bin="$root/runtime/bin/python3.12"
+elif command -v python3.12 >/dev/null 2>&1; then
     python_bin=python3.12
 elif command -v python3 >/dev/null 2>&1; then
     python_bin=python3
@@ -10,4 +13,4 @@ else
     exit 1
 fi
 
-exec "$python_bin" "$(dirname -- "$0")/scripts/launch_release.py" "$@"
+exec "$python_bin" "$root/scripts/launch_release.py" "$@"

@@ -10,9 +10,16 @@ Network symptoms often have several plausible causes. A slow response can come f
 
 ## Download and run
 
-Install 64-bit Python 3.12, then extract the release ZIP to a writable folder. Double-click `start-windows.cmd` on Windows or run `bash start-linux.sh` on Linux. The first launch installs Python dependencies and opens the prebuilt dashboard at `http://127.0.0.1:8000`.
+Download the ZIP for your platform and extract it.
 
-The preview supports x86-64 Windows and Linux. The [quick-start guide](docs/QUICKSTART.md) covers prerequisites, updates, and data locations. NetSense AI is available under the [MIT license](LICENSE). See the [contribution guide](CONTRIBUTING.md) to report a bug or contribute code.
+| Platform | Download | Start |
+|---|---|---|
+| Windows x64 | `NetSense-AI-v0.2.0-windows-x64.zip` | Double-click `start-windows.cmd` |
+| Linux x64 | `NetSense-AI-v0.2.0-linux-x64.zip` | Run `bash start-linux.sh` in the extracted folder |
+
+The portable downloads include Python, dependencies, and the dashboard. After extraction they start offline without an account or administrator access. NetSense opens at `http://127.0.0.1:8000`. Keep the launcher window open while using the app.
+
+Start with **Overview** to see live metrics. Use **Troubleshoot** to run guided checks or **Review last 15 minutes** to inspect recent incidents. The smaller ZIP without a platform suffix still requires Python 3.12 and internet for first launch. See the [quick-start guide](docs/QUICKSTART.md) for upgrades and troubleshooting, and the [contribution guide](CONTRIBUTING.md) to participate. [MIT license](LICENSE)
 
 ## Develop from source
 

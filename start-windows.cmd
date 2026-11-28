@@ -1,5 +1,9 @@
 @echo off
 setlocal
+if exist "%~dp0runtime\python.exe" (
+    "%~dp0runtime\python.exe" "%~dp0scripts\launch_release.py" %*
+    goto finished
+)
 py -3.12 -c "pass" >nul 2>&1
 if not errorlevel 1 (
     py -3.12 "%~dp0scripts\launch_release.py" %*
@@ -12,6 +16,7 @@ if not errorlevel 1 (
     )
     python "%~dp0scripts\launch_release.py" %*
 )
+:finished
 set "result=%errorlevel%"
 if not "%result%"=="0" if "%~1"=="" pause
 exit /b %result%

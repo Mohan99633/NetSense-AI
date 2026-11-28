@@ -110,7 +110,7 @@ def create_app(directory: Path = DATA, checks: Checks | None = None) -> FastAPI:
             await rt.jobs.close()
             rt.store.close()
 
-    app = FastAPI(title="NetSense AI", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title="NetSense AI", version="0.2.0", lifespan=lifespan)
     app.add_middleware(
         TrustedHostMiddleware, allowed_hosts=[*LOCAL_HOSTS, "testserver"]
     )

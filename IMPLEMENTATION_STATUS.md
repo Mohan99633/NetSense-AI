@@ -65,3 +65,7 @@ The initial application runs from the existing checkout. Each phase below record
 - Live Ollama and Gemini success paths require an available model or authorized provider credentials. The core and local assistant work offline.
 
 The reusable cloud install and startup instructions are saved in the environment draft. Publishing the cloud environment is a separate step.
+
+## Portable preview downloads
+
+Version 0.2.0 adds separate x64 Windows and Linux ZIPs with a relocatable Python runtime, runtime dependencies, and the prebuilt dashboard. The source workflow and smaller Python-required ZIP remain available. User data stays in the existing per-user directory across updates. The Linux portable ZIP passed checksum, first launch, restart, and data-persistence checks locally. The tagged GitHub workflow gates publication on backend and portable launch checks for both platforms.

@@ -11,3 +11,5 @@
 Merge the release changes to `main` and wait for its ZIP checks on Ubuntu and Windows. Keep the frontend package version, backend OpenAPI version, and preview release notes aligned. Create a matching version tag, such as `v0.1.0`, on the validated commit and push that tag. GitHub Actions builds the ZIP and checksum from the tag, runs both distribution checks, and publishes a prerelease after they pass.
 
 Verify the public ZIP and checksum on the release page after publication. A failed tagged run leaves the version unpublished. Fix the cause and use a new version tag if the fix changes the source.
+
+Starting with v0.2.0, the release workflow builds a portable ZIP on each target OS from the verified dashboard archive. Each ZIP embeds the managed Python runtime and native wheels for that platform, including their license notices. Both portable smoke tests run with the Python package index disabled and verify startup from an extracted copy and persistence across an update.

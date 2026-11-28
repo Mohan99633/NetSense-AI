@@ -121,7 +121,12 @@ def run(open_browser: bool) -> int:
         )
 
     ensure_port_available()
-    executable = runtime_python()
+    bundled = ROOT / "runtime" / ("python.exe" if WINDOWS else "bin/python3.12")
+    executable = bundled if bundled.is_file() else runtime_python()
+    env = dict(os.environ)
+    if executable == bundled:
+        env.pop("PYTHONHOME", None)
+        env.update(PYTHONPATH=str(ROOT / "dependencies"), PYTHONNOUSERSITE="1")
     data = data_directory()
     data.mkdir(parents=True, exist_ok=True)
     server = subprocess.Popen(
@@ -136,7 +141,7 @@ def run(open_browser: bool) -> int:
             str(PORT),
         ],
         cwd=ROOT,
-        env={**os.environ, "NETSENSE_DATA": str(data)},
+        env={**env, "NETSENSE_DATA": str(data)},
     )
     try:
         wait_for_health(server)

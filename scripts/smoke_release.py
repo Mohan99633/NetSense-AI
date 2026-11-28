@@ -37,7 +37,7 @@ def verify_archive(archive: Path) -> None:
             raise ValueError("Release ZIP file integrity check failed")
         for name in package.namelist():
             if {".env", ".venv", "data", "node_modules", "tests"} & set(
-                name.split("/")
+                name.split("/")[1:2]
             ):
                 raise ValueError(f"Unexpected file in release archive: {name}")
 
@@ -85,7 +85,9 @@ def launch(root: Path, env: dict[str, str], log: Path):
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
         probe.settimeout(1)
         if probe.connect_ex(("127.0.0.1", 8000)) == 0:
-            raise RuntimeError("Release smoke test requires an unused loopback port 8000")
+            raise RuntimeError(
+                "Release smoke test requires an unused loopback port 8000"
+            )
     command = (
         ["cmd.exe", "/d", "/c", "start-windows.cmd", "--no-browser"]
         if WINDOWS
@@ -128,7 +130,11 @@ def check_dashboard(version: str) -> None:
 
 def smoke(archive: Path) -> None:
     verify_archive(archive)
-    version = archive.stem.removeprefix("NetSense-AI-v")
+    bundle = re.fullmatch(
+        r"(NetSense-AI-v(\d+\.\d+\.\d+))-(windows|linux)-x64", archive.stem
+    )
+    project = bundle[1] if bundle else archive.stem
+    version = project.removeprefix("NetSense-AI-v")
     with tempfile.TemporaryDirectory(prefix="netsense-release-") as directory:
         root = Path(directory)
         home = root / "user data"
@@ -137,10 +143,25 @@ def smoke(archive: Path) -> None:
         env["LOCALAPPDATA" if WINDOWS else "XDG_DATA_HOME"] = str(home)
         data_dir = home / ("NetSenseAI" if WINDOWS else "netsense-ai")
         with ZipFile(archive) as package:
-            package.extractall(root / "first install")
-            package.extractall(root / "replacement install")
-        first = root / "first install" / archive.stem
-        replacement = root / "replacement install" / archive.stem
+            for folder in (root / "first install", root / "replacement install"):
+                package.extractall(folder)
+                if not WINDOWS:
+                    for entry in package.infolist():
+                        if entry.external_attr >> 16 & 0o100:
+                            (folder / entry.filename).chmod(0o755)
+        first = root / "first install" / project
+        replacement = root / "replacement install" / project
+        if bundle:
+            expected = "windows" if WINDOWS else "linux"
+            if bundle[3] != expected:
+                raise ValueError("The portable ZIP targets the wrong platform")
+            env["PIP_NO_INDEX"] = "1"
+            env["UV_OFFLINE"] = "1"
+            env["PATH"] = (
+                str(Path(os.environ["SystemRoot"]) / "System32")
+                if WINDOWS
+                else "/usr/bin:/bin"
+            )
         notices = (first / "THIRD_PARTY_NOTICES.txt").read_text(encoding="utf-8")
         if "react " not in notices or "tailwindcss " not in notices:
             raise ValueError("Bundled dashboard notices are incomplete")
@@ -164,13 +185,21 @@ def smoke(archive: Path) -> None:
             raise ValueError(
                 "The packaged app did not bind to the expected loopback address"
             )
-        stamp = first / ".venv/.netsense-runtime"
-        previous = stamp.stat().st_mtime_ns
-        with launch(first, {**env, "PIP_NO_INDEX": "1"}, log):
-            if stamp.stat().st_mtime_ns != previous:
+        if bundle:
+            if (first / ".venv").exists():
                 raise ValueError(
-                    "The second launch did not reuse its installed environment"
+                    "The portable launcher attempted to create an environment"
                 )
+            with launch(first, env, log):
+                check_dashboard(version)
+        else:
+            stamp = first / ".venv/.netsense-runtime"
+            previous = stamp.stat().st_mtime_ns
+            with launch(first, {**env, "PIP_NO_INDEX": "1"}, log):
+                if stamp.stat().st_mtime_ns != previous:
+                    raise ValueError(
+                        "The second launch did not reuse its installed environment"
+                    )
         with launch(replacement, env, log):
             if json.loads(fetch("/api/v1/settings"))["interval_seconds"] != 7:
                 raise ValueError("Replacing the release folder lost user settings")
