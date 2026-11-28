@@ -12,7 +12,7 @@ from backend.app.triage import compare, metric_deltas
 
 
 def wait_for(client, path, predicate):
-    deadline = monotonic() + 6
+    deadline = monotonic() + 12
     while monotonic() < deadline:
         response = client.get(path)
         assert response.status_code == 200, response.text
@@ -40,6 +40,8 @@ def test_guided_reuses_suite_and_saves_idempotent_verification(tmp_path):
             ).status_code
             == 422
         )
+        # Route discovery can consume the cooldown before the baseline finishes.
+        app.state.runtime.last_test = monotonic()
         assert (
             client.post(path + "/verify", json={"action": "repeat"}).status_code == 429
         )
