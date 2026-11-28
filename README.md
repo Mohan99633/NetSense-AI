@@ -1,5 +1,7 @@
 # NetSense AI
 
+**[Download the latest release](https://github.com/Mohan99633/NetSense-AI/releases)**
+
 NetSense AI is a local-first network diagnostics and software testing workspace for Linux and Windows. It combines interface monitoring, bounded protocol checks, evidence-based troubleshooting, and repeatable wireless experiments in one dashboard. The core works without an account or paid service.
 
 Network symptoms often have several plausible causes. A slow response can come from the resolver, local link, gateway, or application. NetSense records these observations separately, preserves unavailable states, and points to checks that can narrow down a diagnosis.
@@ -8,7 +10,7 @@ Network symptoms often have several plausible causes. A slow response can come f
 
 ## Download and run
 
-Get the latest ZIP from [GitHub Releases](https://github.com/Mohan99633/NetSense-AI/releases). Install 64-bit Python 3.12, then extract the ZIP to a writable folder. Double-click `start-windows.cmd` on Windows or run `bash start-linux.sh` on Linux. The first launch installs Python dependencies and opens the prebuilt dashboard at `http://127.0.0.1:8000`.
+Install 64-bit Python 3.12, then extract the release ZIP to a writable folder. Double-click `start-windows.cmd` on Windows or run `bash start-linux.sh` on Linux. The first launch installs Python dependencies and opens the prebuilt dashboard at `http://127.0.0.1:8000`.
 
 The preview supports x86-64 Windows and Linux. The [quick-start guide](docs/QUICKSTART.md) covers prerequisites, updates, and data locations. NetSense AI is available under the [MIT license](LICENSE). See the [contribution guide](CONTRIBUTING.md) to report a bug or contribute code.
 
