@@ -1,0 +1,23 @@
+{
+  "environment": "Linux",
+  "scope": "Controlled HTTP service failure and recovery on real loopback sockets",
+  "elapsed_seconds": 240.77,
+  "samples_persisted": 118,
+  "independent_http_observations": {
+    "204": 199,
+    "503": 36
+  },
+  "evaluation": {
+    "source": "live",
+    "training_samples": 64,
+    "holdout_sessions": 3,
+    "normal_samples_scored": 36,
+    "raw_normal_flag_rate": 0.0,
+    "healthy_observed_hours": 0.0192,
+    "healthy_alerts": 0,
+    "false_alerts_per_healthy_hour": 0.0,
+    "issue_sessions_with_rule_findings": 1,
+    "issue_sessions_detected": 0,
+    "issue_sessions_total": 1
+  }
+}
